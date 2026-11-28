@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="LifeLink - Local Blood Donor Directory college project prototype">
+<title>LifeLink</title>
+<style>
+/* LifeLink — theme, layout and motion */
+:root{
+  --red:#c8102e; --red-dark:#8f0a20; --red-soft:#fdecee; --pink:#ffd9de;
+  --ink:#231619; --muted:#6f5d61; --bg:#fff8f7; --white:#fff; --line:#f0dcdf;
+  --green:#18794e; --green-soft:#e6f6ee; --amber:#8a5a00; --amber-soft:#fff3d6;
+  --radius:18px; --shadow:0 10px 30px rgba(143,10,32,.08); --shadow-lg:0 20px 45px rgba(143,10,32,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{line-height:1.2;margin-bottom:.6rem}
+h2{font-size:clamp(1.5rem,3vw,2.1rem)}
+p{color:var(--muted);margin-bottom:1rem}
+.container{width:min(1140px,92%);margin-inline:auto}
+:focus-visible{outline:3px solid #ff8a9a;outline-offset:2px}
+
+/* header */
+.site-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);transition:box-shadow .3s}
+.site-header.scrolled{box-shadow:var(--shadow)}
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:70px;gap:1rem}
+.nav-links a.btn{border-radius:999px;color:#fff}
+.brand{display:inline-flex;align-items:center;gap:.5rem;font-weight:800;font-size:1.35rem}
+.brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;font-size:1.1rem;animation:heartbeat 1.8s infinite}
+.nav-links{display:flex;align-items:center;gap:.2rem;list-style:none;flex-wrap:wrap}
+.nav-links a{display:block;padding:.45rem .7rem;font-weight:600;font-size:.93rem;border-radius:8px;position:relative}
+.nav-links a:not(.btn)::after{content:"";position:absolute;left:.7rem;right:.7rem;bottom:2px;height:2px;background:var(--red);transform:scaleX(0);transition:transform .3s}
+.nav-links a:not(.btn):hover::after,.nav-links a.active::after{transform:scaleX(1)}
+.nav-links a.active:not(.btn){color:var(--red)}
+.menu-toggle{display:none;background:none;border:1px solid var(--line);border-radius:10px;font-size:1.3rem;padding:.2rem .7rem;cursor:pointer}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,var(--red),#ff6b7f);transform-origin:left;transform:scaleX(0);z-index:60}
+
+/* buttons */
+.btn{display:inline-block;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;border:2px solid transparent;border-radius:999px;padding:.7rem 1.4rem;font:inherit;font-weight:700;cursor:pointer;transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(200,16,46,.28)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-outline{background:transparent;color:var(--red);border-color:var(--red)}
+.btn-outline:hover{background:var(--red-soft)}
+.btn-light{background:#fff;color:var(--red)}
+.btn-sm{padding:.4rem .9rem;font-size:.85rem}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:ripple .6s ease-out;pointer-events:none}
+.btn-outline .ripple{background:rgba(200,16,46,.2)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:70px 0 110px;background:radial-gradient(circle at 85% 20%,var(--pink),transparent 45%),linear-gradient(180deg,#fff,var(--bg))}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:center;position:relative;z-index:2}
+.hero h1{font-size:clamp(2.2rem,5.2vw,3.9rem);letter-spacing:-.02em}
+.hero h1 span{display:block;background:linear-gradient(90deg,var(--red),#ff5a70,var(--red));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+.hero-grid>div:first-child>*{animation:rise .8s both}
+.hero-grid>div:first-child>*:nth-child(2){animation-delay:.1s}
+.hero-grid>div:first-child>*:nth-child(3){animation-delay:.2s}
+.hero-grid>div:first-child>*:nth-child(4){animation-delay:.3s}
+.hero-grid>div:first-child>*:nth-child(5){animation-delay:.4s}
+.hero-copy{font-size:1.12rem;max-width:34rem}
+.hero-buttons{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.4rem}
+.eyebrow{display:inline-block;color:var(--red);background:var(--red-soft);font-weight:700;font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;padding:.35rem .85rem;border-radius:999px;margin-bottom:.9rem}
+.hero-art{position:relative;min-height:380px;display:grid;place-items:center}
+.drop{width:210px;height:210px;border-radius:0 50% 50% 50%;rotate:45deg;background:linear-gradient(135deg,#ff4d64,var(--red) 55%,var(--red-dark));box-shadow:var(--shadow-lg);display:grid;place-items:center;color:#fff;font-size:0;position:relative;animation:float 4s ease-in-out infinite}
+.drop::before{content:"♥";font-size:5.5rem;rotate:-45deg;animation:heartbeat 1.4s infinite}
+.hero-art::before,.hero-art::after{content:"";position:absolute;width:250px;height:250px;border-radius:50%;border:2px solid var(--red);opacity:0;animation:pulse-ring 3s ease-out infinite}
+.hero-art::after{animation-delay:1.5s}
+.art-note{position:absolute;bottom:0;right:0;display:flex;gap:1rem;align-items:center;background:#fff;color:var(--red);padding:1rem 1.2rem;border-radius:var(--radius);box-shadow:var(--shadow-lg);animation:float 5s ease-in-out infinite reverse;z-index:2}
+.art-note div{color:var(--ink)}
+.falling{position:absolute;top:-30px;width:12px;height:12px;border-radius:0 50% 50% 50%;rotate:45deg;background:var(--red);opacity:.18;animation:fall linear infinite;pointer-events:none}
+.ecg{position:absolute;left:0;bottom:8px;width:100%;height:60px;pointer-events:none;opacity:.45}
+.ecg path{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:350 1650;animation:ecg 4s linear infinite}
+
+/* page hero */
+.page-hero{position:relative;overflow:hidden;padding:48px 0 70px;background:linear-gradient(120deg,#fff 30%,var(--pink))}
+.page-hero .container{position:relative;z-index:2;animation:rise .7s both}
+.page-hero h1{font-size:clamp(2rem,4.5vw,3rem)!important}
+.breadcrumbs{font-size:.83rem;color:var(--muted);margin-bottom:1rem}
+
+/* sections */
+.section{padding:75px 0}
+.section-white{background:#fff}
+.content-section{padding:40px 0 70px}
+.section-head{text-align:center;max-width:620px;margin:0 auto 2.5rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:-48px;position:relative;z-index:5}
+.stat-card,.card,.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.stat-card{padding:1.3rem;text-align:center}
+.stat-card strong{display:block;font-size:2rem;color:var(--red);line-height:1.2}
+.stat-card span{font-size:.86rem;color:var(--muted)}
+.steps,.feature-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
+.card{padding:1.6rem;transition:transform .3s,box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-8px);box-shadow:var(--shadow-lg);border-color:#f3b8c0}
+.step-icon,.feature-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:var(--red-soft);color:var(--red);font-size:1.5rem;margin-bottom:1rem;transition:rotate .4s,scale .4s}
+.card:hover .step-icon,.card:hover .feature-icon{rotate:-10deg;scale:1.12}
+.step-number{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--red)}
+.blood-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:.8rem}
+.blood-type{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:var(--red-soft);color:var(--red);font-weight:800;font-size:1.3rem;cursor:pointer;border:2px solid transparent;transition:background .3s,color .3s,scale .3s,opacity .3s}
+.blood-type:hover{scale:1.1;border-color:var(--red)}
+.blood-type.selected{background:var(--red);color:#fff;animation:heartbeat 1.2s}
+.blood-type.match{border-color:var(--red);background:var(--pink)}
+.blood-type.dim{opacity:.35}
+.blood-info{text-align:center;margin-top:1.5rem;min-height:3.2rem}
+.about-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:3rem;align-items:center}
+.about-visual{display:grid;place-items:center;aspect-ratio:1;max-width:340px;width:100%;margin-inline:auto;border-radius:40% 60% 55% 45%;background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;font-size:7rem;box-shadow:var(--shadow-lg);animation:morph 8s ease-in-out infinite}
+.cta{display:flex;justify-content:space-between;align-items:center;gap:2rem;flex-wrap:wrap;padding:2.6rem;border-radius:26px;background:linear-gradient(120deg,var(--red-dark),var(--red),#e63950,var(--red-dark));background-size:300% 300%;animation:gradient 9s ease infinite;color:#fff}
+.cta p{color:#ffe3e7;margin:0}
+.cta .btn{border-color:#fff}
+.cta .btn-outline{color:#fff}
+.cta .btn-outline:hover{background:rgba(255,255,255,.15)}
+
+/* forms */
+.panel{padding:1.8rem}
+.form-card{max-width:820px;margin-inline:auto}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-grid .full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:.35rem;min-width:0}
+.field label{font-weight:600;font-size:.87rem}
+input:not([type=checkbox]),select,textarea{width:100%;font:inherit;padding:.65rem .85rem;border:1.5px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);transition:border-color .25s,box-shadow .25s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(200,16,46,.12)}
+textarea{min-height:90px;resize:vertical}
+.form-section-title{font-weight:800;color:var(--red);margin:1.6rem 0 .8rem;padding-bottom:.4rem;border-bottom:2px solid var(--red-soft)}
+.check-row{display:flex;gap:.6rem;align-items:flex-start;margin:.55rem 0;font-size:.92rem;cursor:pointer}
+.check-row input{accent-color:var(--red);width:17px;height:17px;margin-top:3px;flex:none}
+.notice{background:var(--amber-soft);border-left:4px solid #e0a100;border-radius:10px;padding:.9rem 1.1rem;font-size:.9rem;margin:1.2rem 0}
+.notice.red{background:var(--red-soft);border-color:var(--red)}
+.success{background:var(--green-soft);border-left:4px solid var(--green);border-radius:10px;padding:1rem 1.2rem;margin:1rem 0;animation:rise .4s both}
+.error{background:var(--red-soft);border-left:4px solid var(--red);border-radius:10px;padding:.8rem 1rem;margin:1rem 0;animation:shake .4s}
+
+/* auth */
+.auth-wrap{min-height:80vh;display:grid;place-items:center;padding:3rem 4%;background:radial-gradient(circle at 15% 20%,var(--pink),transparent 40%),radial-gradient(circle at 85% 85%,var(--pink),transparent 40%)}
+.auth-card{width:min(440px,100%);background:#fff;border-radius:24px;padding:2.2rem;box-shadow:var(--shadow-lg);animation:rise .6s both}
+.auth-card .brand{display:flex;margin-bottom:1.2rem}
+.auth-card form .btn{margin-top:1.2rem}
+
+/* footer */
+.site-footer{background:#2a0d13;color:#f6dfe2;padding:50px 0 24px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:2rem}
+.site-footer p{color:#d9b9be}
+.site-footer ul{list-style:none}
+.site-footer li a{display:inline-block;padding:.18rem 0;transition:translate .25s}
+.site-footer li a:hover{translate:5px 0;color:#fff}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.12);margin-top:2rem;padding-top:1.2rem;font-size:.84rem}
+
+/* team */
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.team-card{text-align:center}
+.team-card p{margin-bottom:.6rem}
+.avatar{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 1rem;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;font-size:1.5rem;font-weight:800;transition:scale .3s}
+.team-card:hover .avatar{scale:1.1}
+@media(max-width:760px){.team-grid{grid-template-columns:1fr}}
+
+/* helpers */
+.hidden{display:none!important}
+.mt-20{margin-top:20px}.mb-20{margin-bottom:20px}
+.small{font-size:.84rem}.muted{color:var(--muted)}.text-center{text-align:center}
+.flex-between{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+
+/* scroll reveal (class added by JS, so content stays visible without it) */
+.reveal{opacity:0;translate:0 30px;transition:opacity .7s,translate .7s,transform .3s,box-shadow .3s,scale .3s}
+.reveal.in{opacity:1;translate:0 0}
+
+/* keyframes */
+@keyframes heartbeat{0%,40%,100%{scale:1}10%{scale:1.15}20%{scale:1}30%{scale:1.1}}
+@keyframes float{50%{translate:0 -16px}}
+@keyframes pulse-ring{0%{scale:.6;opacity:.5}100%{scale:1.5;opacity:0}}
+@keyframes fall{to{translate:0 650px}}
+@keyframes ecg{from{stroke-dashoffset:2000}to{stroke-dashoffset:0}}
+@keyframes rise{from{opacity:0;translate:0 24px}to{opacity:1;translate:0 0}}
+@keyframes shine{to{background-position:200% center}}
+@keyframes gradient{50%{background-position:100% 50%}}
+@keyframes morph{50%{border-radius:60% 40% 40% 60%}}
+@keyframes ripple{to{transform:scale(3);opacity:0}}
+@keyframes shake{25%{translate:-7px 0}75%{translate:7px 0}}
+
+@media(max-width:960px){
+  .menu-toggle{display:block}
+  .nav{flex-wrap:wrap;padding:.6rem 0}
+  .nav-links{display:none;width:100%;flex-direction:column;align-items:stretch}
+  .nav-links.open{display:flex;animation:rise .3s both}
+  .hero-grid,.about-grid{grid-template-columns:1fr}
+  .steps,.feature-grid,.stats{grid-template-columns:1fr 1fr}
+  .blood-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:600px){
+  .steps,.feature-grid,.form-grid,.footer-grid{grid-template-columns:1fr}
+  .panel,.auth-card,.cta{padding:1.3rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;translate:0 0}
+  .falling{display:none}
+}
+
+/* LifeLink — lists, states, dashboard, toast and modal */
+.filter-panel{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;align-items:end}
+.filter-check{align-self:center}
+.filter-actions{display:flex;gap:.6rem;flex-wrap:wrap}
+.section-note{font-size:.9rem}
+.donor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.2rem}
+.donor-card{animation:rise .5s both;display:flex;flex-direction:column;gap:.6rem}
+.donor-card h3,.donor-card p{margin:0}
+.donor-card .btn{margin-top:auto}
+.blood-badge{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:0 50% 50% 50%;rotate:45deg;background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;font-weight:800}
+.blood-badge span{rotate:-45deg}
+.donor-head{display:flex;gap:1rem;align-items:center}
+.tags{display:flex;gap:.4rem;flex-wrap:wrap}
+.tag{display:inline-block;font-size:.74rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;background:#f3eeef;color:var(--muted)}
+.tag.green{background:var(--green-soft);color:var(--green)}
+.tag.amber{background:var(--amber-soft);color:var(--amber)}
+.tag.red{background:var(--red-soft);color:var(--red)}
+.tag.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;animation:blink 1.4s infinite}
+.empty{grid-column:1/-1;text-align:center;padding:2.5rem;border:2px dashed var(--line);border-radius:var(--radius);color:var(--muted)}
+
+.dashboard-grid{display:grid;grid-template-columns:230px 1fr;gap:1.5rem;align-items:start}
+.sidebar{padding:1rem;position:sticky;top:90px}
+.side-link{display:block;padding:.65rem .9rem;border-radius:10px;font-weight:600;transition:background .25s,padding .25s}
+.side-link:hover,.side-link.active{background:var(--red-soft)!important;color:var(--red);padding-left:1.2rem}
+.dash-main{display:grid;gap:1.2rem;min-width:0}
+.dash-main>*{animation:rise .5s both}
+.list-item{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center;padding:.9rem 0;border-top:1px solid var(--line)}
+.list-item p{margin:0;font-size:.9rem}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.7rem 0;border-top:1px solid var(--line);cursor:pointer}
+.switch input{appearance:none;flex:none;width:46px;height:26px;border-radius:99px;background:#d8cdd0;position:relative;cursor:pointer;transition:background .3s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:translate .3s}
+.switch input:checked{background:var(--red)}
+.switch input:checked::after{translate:20px 0}
+.admin-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:.7rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--red);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:var(--red-soft)}
+
+.toast{position:fixed;right:20px;bottom:20px;z-index:100;max-width:min(360px,90vw);background:var(--ink);color:#fff;padding:.9rem 1.2rem;border-radius:12px;box-shadow:var(--shadow-lg);border-left:5px solid var(--red);animation:slide-in .4s both}
+.modal-back{position:fixed;inset:0;z-index:90;background:rgba(35,10,15,.55);display:grid;place-items:center;padding:1rem;animation:fade .25s both}
+.modal{width:min(460px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:22px;padding:1.8rem;animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
+
+@keyframes blink{50%{opacity:.25}}
+@keyframes slide-in{from{opacity:0;translate:40px 0}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;scale:.85}}
+@media(max-width:800px){.dashboard-grid{grid-template-columns:1fr}.sidebar{position:static}.filter-panel{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.filter-panel{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+<main id="app"></main>
+<footer class="site-footer" id="site-footer"></footer>
+<template id="page-home"><section class='hero'><div class='container hero-grid'><div><span class='eyebrow'>♥ A community that cares</span><h1>Every Drop Counts. <span>Every Life Matters.</span></h1><p class='hero-copy'>When someone needs blood, finding a willing donor should be easier. LifeLink helps communities discover local donors and coordinate requests with care and consent.</p><div class='hero-buttons'><a class='btn' href='#find'>Find a blood donor →</a><a class='btn btn-outline' href='#register'>Become a donor</a></div><p class='small mt-20'>A college project prototype · Demo information only</p></div><div class='hero-art'><div class='drop'>♥</div><div class='art-note'><div><strong>Be someone's reason to smile</strong><br><small>Small act. Life-changing impact.</small></div><span style='font-size:26px'>✚</span></div></div></div></section><div class='container'><div class='stats'><div class='stat-card'><strong id='stat-donors'>12+</strong><span>Sample registered donors</span></div><div class='stat-card'><strong id='stat-requests'>2+</strong><span>Demo blood requests</span></div><div class='stat-card'><strong id='stat-connections'>08+</strong><span>Illustrative connections</span></div><div class='stat-card'><strong id='stat-available'>10+</strong><span>Sample available donors</span></div></div></div><section class='section'><div class='container'><div class='section-head'><span class='eyebrow'>Simple process</span><h2>Help can start in four simple steps</h2><p>LifeLink makes it easier to discover willing donors and coordinate the next step.</p></div><div class='steps'><div class='card'><div class='step-icon'>♙</div><div class='step-number'>STEP 01</div><h3>Register as a donor</h3><p>Create a profile with your blood group, location and availability.</p></div><div class='card'><div class='step-icon'>⌕</div><div class='step-number'>STEP 02</div><h3>Find a local match</h3><p>Search the directory by blood group and nearby area.</p></div><div class='card'><div class='step-icon'>✉</div><div class='step-number'>STEP 03</div><h3>Send a request</h3><p>Share the basic requirement and request contact through the platform.</p></div><div class='card'><div class='step-icon'>♡</div><div class='step-number'>STEP 04</div><h3>Connect with care</h3><p>Donors choose whether to respond and share their contact details.</p></div></div></div></section><section class='section section-white'><div class='container'><div class='section-head'><span class='eyebrow'>Blood groups</span><h2>Every blood group matters</h2><p>Explore the eight common ABO and Rh blood groups.</p></div><div class='blood-grid'><div class='blood-type'>A+</div><div class='blood-type'>A-</div><div class='blood-type'>B+</div><div class='blood-type'>B-</div><div class='blood-type'>AB+</div><div class='blood-type'>AB-</div><div class='blood-type'>O+</div><div class='blood-type'>O-</div></div></div></section><section class='section'><div class='container'><div class='section-head'><span class='eyebrow'>Why LifeLink</span><h2>Designed around trust and simplicity</h2></div><div class='feature-grid'><div class='card'><div class='feature-icon'>⌖</div><h3>Local discovery</h3><p>Filter the sample directory by city, area and blood group.</p></div><div class='card'><div class='feature-icon'>♧</div><h3>Privacy-conscious</h3><p>Personal phone numbers are never displayed in public listings.</p></div><div class='card'><div class='feature-icon'>◷</div><h3>Availability control</h3><p>Donors can update whether they are currently open to requests.</p></div><div class='card'><div class='feature-icon'>✓</div><h3>Clear coordination</h3><p>Track demo requests and contact approvals in one place.</p></div></div></div></section><section class='section'><div class='container'><div class='cta'><div><h2>Someone nearby may be willing to help.</h2><p>Search the local directory or register to support your community.</p></div><div><a class='btn btn-light' href='#find'>Find donors</a> <a class='btn btn-outline' href='#request'>Request blood</a></div></div><div class='notice red mt-20'>For an urgent blood requirement, contact a hospital or licensed blood bank immediately. LifeLink is a demonstration directory and does not arrange or guarantee blood supply.</div></div></section></template>
+<template id="page-about"><section class='page-hero'><div class='container'><div class='breadcrumbs'>Home / About us</div><span class='eyebrow'>About LifeLink</span><h1 style='font-size:3rem'>A simpler way to connect communities.</h1><p>LifeLink is a college project concept focused on making local blood donor discovery and request coordination easier, while respecting donor privacy.</p></div></section><section class='section'><div class='container about-grid'><div><span class='eyebrow'>The problem</span><h2>Finding a willing donor can be difficult when time matters.</h2><p>Patients and families may struggle to locate compatible, willing donors when urgent needs arise. Information can be scattered across personal networks and online groups.</p><p>LifeLink proposes a structured directory where donors can share their blood group, area and availability, and requesters can submit a coordination request.</p></div><div class='about-visual'>♥</div></div></section><section class='section section-white'><div class='container'><div class='section-head'><span class='eyebrow'>Our approach</span><h2>Built around access, consent and coordination</h2></div><div class='feature-grid'><div class='card'><div class='feature-icon'>◎</div><h3>Mission</h3><p>Make local donor discovery simpler and help people coordinate requests responsibly.</p></div><div class='card'><div class='feature-icon'>✦</div><h3>Vision</h3><p>Encourage a connected community where willing donors can choose to help.</p></div><div class='card'><div class='feature-icon'>♧</div><h3>Privacy first</h3><p>Donor contact details are not publicly displayed and sharing requires consent.</p></div><div class='card'><div class='feature-icon'>✚</div><h3>Responsible use</h3><p>The platform complements, but never replaces, professional blood bank services.</p></div></div></div></section><section class='section section-white' id='team'><div class='container'><div class='section-head'><span class='eyebrow'>Our team</span><h2>Who built LifeLink</h2></div><div class='team-grid'><div class='card team-card'><div class='avatar' aria-hidden='true'>MS</div><h3>Madhav Sharma</h3><p class='small'>ID: 12612124</p><span class='eyebrow'>HTML</span><p>Page structure and content.</p></div><div class='card team-card'><div class='avatar' aria-hidden='true'>HK</div><h3>Harman Kaur</h3><p class='small'>ID: 12605789</p><span class='eyebrow'>CSS</span><p>Theme, layout and visual styling.</p></div><div class='card team-card'><div class='avatar' aria-hidden='true'>BJ</div><h3>Bhuvan Jabade</h3><p class='small'>ID: 12613666</p><span class='eyebrow'>JavaScript</span><p>Features and interactivity.</p></div></div></div></section><section class='section'><div class='container'><div class='notice red'><strong>Medical and emergency disclaimer:</strong> LifeLink is a frontend-only college demonstration. It does not verify medical eligibility, determine clinical compatibility, reserve blood or contact real donors. Blood group compatibility and donor eligibility must be assessed by qualified medical professionals. For urgent requirements, contact a hospital or licensed blood bank.</div></div></section></template>
+<template id="page-find"><section class='page-hero'><div class='container'><div class='breadcrumbs'>Home / Find donors</div><span class='eyebrow'>Local donor directory</span><h1 style='font-size:3rem'>Find a blood donor</h1><p>Search donor profiles by the blood group your patient needs and your area. Donors who can help right now are shown first.</p></div></section><section class='content-section'><div class='container'><div class='panel'><div class='filter-panel filter-wide'>
+<div class='field'><label>Blood group needed</label><select id='filter-blood'><option value=''>All groups</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+<div class='field'><label>Match type</label><select id='filter-match'><option value='compatible'>Any compatible donor</option><option value='exact'>Exact blood group only</option></select></div>
+<div class='field'><label>City</label><input id='filter-city' placeholder='e.g. Ludhiana'></div>
+<div class='field'><label>Area / locality</label><input id='filter-area' placeholder='e.g. Model Town'></div>
+<div class='field'><label>Availability</label><select id='filter-availability'><option value='all'>All donors</option><option value='available'>Available only</option><option value='unavailable'>Unavailable</option></select></div>
+<label class='check-row filter-check'><input type='checkbox' id='filter-verified'> Verified donors only</label>
+<div class='filter-actions'><button class='btn' id='search-donors' type='button'>Search</button><button class='btn btn-outline' id='reset-filters' type='button'>Reset</button></div>
+</div></div>
+<div class='flex-between mt-20 mb-20'><h3>Matching donor profiles</h3><span class='muted small' id='result-count' role='status' aria-live='polite'></span></div><p class='section-note' id='match-note'></p><div class='donor-grid' id='donor-results'></div><div class='notice mt-20'>Directory entries are fictional sample data for this college prototype. A profile marked available is not confirmation of medical eligibility or a guaranteed donor.</div></div></section></template>
+<template id="page-request"><section class='page-hero'><div class='container'><div class='breadcrumbs'>Home / Request blood</div><span class='eyebrow'>Request coordination</span><h1 style='font-size:3rem'>Submit a blood request</h1><p>Post the basic requirement. LifeLink suggests compatible local donors; you then ask the ones you choose to get in touch.</p></div></section><section class='content-section'><div class='container'><div class='form-card'><div class='panel'><h2>Blood request details</h2><p>Complete the form below. Do not enter sensitive patient medical information.</p><div id='request-summary' class='success hidden' tabindex='-1' aria-live='polite'></div><form id='blood-request-form'><div class='form-section-title'>Requester details</div><div class='form-grid'><div class='field'><label>Your full name *</label><input name='name' required></div><div class='field'><label>Email *</label><input type='email' name='email' required></div><div class='field'><label>Contact number *</label><input name='phone' required pattern='[0-9+\(\) \-]{8,16}'></div><div class='field'><label>Patient blood group *</label><select name='blood' required><option value=''>Select group</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div><div class='field'><label>Units required *</label><input type='number' name='units' min='1' max='20' required value='1'></div><div class='field'><label>Urgency *</label><select name='urgency' required><option>Normal</option><option>Urgent</option><option>Emergency</option></select></div></div><div class='form-section-title'>Hospital and location</div><div class='form-grid'><div class='field'><label>Hospital name *</label><input name='hospital' required></div><div class='field'><label>Required date *</label><input type='date' name='date' required></div><div class='field full'><label>Hospital address *</label><input name='address' required></div><div class='field'><label>City *</label><input name='city' required></div><div class='field'><label>Area / locality *</label><input name='area' required></div><div class='field full'><label>Additional information (optional)</label><textarea name='notes' placeholder='Only include information necessary for coordinating the request.'></textarea></div></div><div class='notice red'>If this is an emergency, contact the hospital blood bank or emergency services immediately. Submitting this form does not alert real donors or guarantee blood availability.</div><button class='btn' type='submit'>Submit demo request →</button></form></div></div></div></section></template>
+<template id="page-track"><section class='page-hero'><div class='container'><div class='breadcrumbs'>Home / Track request</div><span class='eyebrow'>Request coordination</span><h1 style='font-size:3rem'>Track your request</h1><p>See which donors you have contacted, whether they replied, and (only after a donor approves) how to reach them.</p></div></section><section class='content-section'><div class='container'><div class='form-card'><div class='panel'><h2>Find your request</h2><p>Enter the reference number you received and the email you used on the request.</p><form id='track-form'><div class='form-grid'><div class='field'><label>Request reference *</label><input id='track-ref' required placeholder='e.g. LL-123456' autocomplete='off'></div><div class='field'><label>Email used on the request *</label><input id='track-email' type='email' required placeholder='you@example.com'></div></div><button class='btn mt-20' type='submit'>Show my request</button></form></div><div id='track-result' class='mt-20' aria-live='polite'></div></div></div></section></template>
+<template id="page-register"><section class='page-hero'><div class='container'><div class='breadcrumbs'>Home / Become a donor</div><span class='eyebrow'>Make a difference</span><h1 style='font-size:3rem'>Become a donor</h1><p>Join the sample directory and choose how you would like to be contacted.</p></div></section><section class='content-section'><div class='container'><div class='form-card'><div class='panel'><h2>Donor registration</h2><p>Fields marked * are required.</p><div id='form-success' class='success hidden' role='status'></div><form id='donor-form'><div class='form-section-title'>Personal information</div><div class='form-grid'><div class='field'><label>Full name *</label><input name='name' required placeholder='Your full name'></div><div class='field'><label>Email address *</label><input type='email' name='email' required placeholder='you@example.com'></div><div class='field'><label>Phone number *</label><input name='phone' required pattern='[0-9+\(\) \-]{8,16}' placeholder='+91 98XXXXXXXX'></div><div class='field'><label>Age *</label><input type='number' name='age' min='18' max='65' required placeholder='18 to 65'></div><div class='field'><label>Gender (optional)</label><select name='gender'><option value=''>Prefer not to say</option><option>Female</option><option>Male</option><option>Other</option></select></div><div class='field'><label>Blood group *</label><select name='blood' required><option value=''>Select blood group</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div><div class='field'><label>City *</label><input name='city' required placeholder='City'></div><div class='field'><label>Area / locality *</label><input name='area' required placeholder='Area or locality'></div></div><div class='form-section-title'>Account</div><div class='form-grid'><div class='field'><label>Password * (min. 8 characters)</label><input type='password' name='password' required minlength='8' autocomplete='new-password'></div><div class='field'><label>Confirm password *</label><input type='password' name='confirmPassword' required minlength='8' autocomplete='new-password'></div></div><div class='form-section-title'>Donation preferences</div><div class='form-grid'><div class='field'><label>Last donation date (optional)</label><input type='date' name='lastDonation'></div><div class='field'><label>Currently available? *</label><select name='availability' required><option value='yes'>Yes, I can receive requests</option><option value='no'>Not currently</option></select></div><div class='field full'><label>Contact detail to share after I approve a request</label><select name='contactMethod'><option>Email</option><option>Phone after approval</option></select></div></div><div class='form-section-title'>Privacy and consent</div><label class='check-row'><input type='checkbox' name='receiveRequests' value='yes'> I agree to receive blood donation requests through this demonstration platform.</label><label class='check-row'><input type='checkbox' name='contactConsent' value='yes'> I agree that my contact details may be shared only after I explicitly approve a contact request.</label><label class='check-row'><input type='checkbox' name='listed' value='yes' checked> Show my profile (first name, area and blood group only) in the public directory.</label><label class='check-row'><input type='checkbox' name='healthDeclaration' required> I declare that I am in good general health and meet the age and weight requirements of the donation guidelines. *</label><label class='check-row'><input type='checkbox' name='privacy' required> I have read and accept the <a href='#privacy' target='_blank' rel='noopener' style='color:var(--red);font-weight:700'>privacy notice</a>. *</label><div class='notice'>This is a demo: passwords are only lightly scrambled in your browser and are not secure, so do not reuse a real password. Registration does not establish medical eligibility to donate. Eligibility and donation intervals must be assessed by a qualified medical professional.</div><button class='btn' type='submit'>Create donor profile →</button></form></div></div></div></section></template>
+<template id="page-login"><section class='auth-wrap'><div class='auth-card'><a class='brand' href='#home'><span class='brand-mark'>♥</span>LifeLink</a><span class='eyebrow'>Welcome back</span><h2>Log in to your account</h2><p>Donors sign in with the email and password chosen at registration.</p><div id='login-message' class='hidden' role='status'></div><form id='login-form'><div class='field'><label>Email address</label><input id='login-email' type='email' required placeholder='you@example.com' autocomplete='username'></div><div class='field mt-20'><label>Password</label><input id='login-password' type='password' required placeholder='Your password' autocomplete='current-password'></div><button class='btn' style='width:100%' type='submit'>Log in →</button></form><button class='btn btn-outline mt-20' style='width:100%' id='demo-login' type='button'>Fill demo donor credentials</button><p class='small text-center mt-20'>New to LifeLink? <a href='#register' style='color:var(--red);font-weight:700'>Register as a donor</a></p><div class='notice'>Demo only. Sample donor: donor2@example.test / demo1234 (all sample donors use that password). Admin: admin@lifelink.demo / admin1234. This is not secure authentication.</div></div></section></template>
+<template id="page-dashboard"><section class='page-hero'><div class='container'><div class='breadcrumbs'>Home / Donor dashboard</div><span class='eyebrow'>Your account</span><h1 style='font-size:3rem'>Donor dashboard</h1><p>Manage your availability, profile and contact preferences.</p></div></section><section class='content-section'><div class='container dashboard-grid'><aside class='panel sidebar'><a class='side-link active' href='#dashboard'>Overview</a><a class='side-link' href='#find'>Find donors</a><a class='side-link' href='#request'>Request blood</a><button class='side-link' type='button' data-logout style='width:100%;text-align:left;border:0;background:none;font:inherit;font-weight:600;cursor:pointer'>Log out</button></aside><div class='dash-main' id='profile-content'></div></div></section></template>
+<template id="page-admin"><section class='page-hero'><div class='container'><div class='breadcrumbs'>Home / Admin</div><span class='eyebrow'>Administration preview</span><h1 style='font-size:3rem'>Admin dashboard</h1><p>Manage sample donor records and review demonstration blood requests.</p></div></section><section class='content-section'><div class='container'><div id='admin-content'></div></div></section></template>
+<template id="page-privacy"><section class='page-hero'><div class='container'><div class='breadcrumbs'>Home / Privacy notice</div><span class='eyebrow'>Your data, your choice</span><h1 style='font-size:3rem'>Privacy notice</h1><p>How LifeLink handles donor and requester information in this college prototype.</p></div></section>
+  <section class='content-section'><div class='container'><div class='form-card'><div class='panel'>
+    <div class='notice red'>This prototype stores everything in your own browser (localStorage). Nothing is sent to a server. Do not enter real personal or patient information.</div>
+    <h3>What we collect</h3>
+    <p>Donors: name, email, phone, age, optional gender, blood group, city and area, last donation date, availability and privacy choices. Requesters: name, email, phone, patient blood group, units, hospital and location.</p>
+    <h3>What is public</h3>
+    <p>Only a donor's first name and last initial, blood group, area, availability and verification status appear in the directory. Phone numbers and emails are never shown publicly. Donors can hide their profile completely.</p>
+    <h3>When contact details are shared</h3>
+    <p>A requester must send a contact request tied to their own request reference. Only if the donor approves, and only while the donor still consents, the requester sees the single contact detail the donor chose (email or phone).</p>
+    <h3>Your controls</h3>
+    <p>Donors can switch availability, request acceptance, contact sharing and directory listing on or off at any time, edit their profile, and delete it. Deleting a profile cancels its waiting requests.</p>
+    <h3>Use of data</h3>
+    <p>Information is used only to match donors with requests and to mediate contact. Last donation date and gender are used only for the simple rest-period rule. LifeLink does not decide medical eligibility or compatibility. Hospitals and licensed blood banks must do that.</p>
+    <h3>Limits of this prototype</h3>
+    <p>Browser storage is not secure and can be read or changed by anyone using the same browser. Login, verification and admin actions are simulated.</p>
+  </div></div></div></section></template>
+<script>
+/* One-file router: the part after # picks the page, and a change reloads it */
+(() => {
+  const titles = {"home": "LifeLink | Home", "about": "LifeLink | About", "find": "LifeLink | Find", "request": "LifeLink | Request", "track": "LifeLink | Track request", "register": "LifeLink | Register", "login": "LifeLink | Login", "dashboard": "LifeLink | Dashboard", "admin": "LifeLink | Admin", "privacy": "LifeLink | Privacy notice"};
+  const hash = location.hash.slice(1);
+  const page = hash === 'team' ? 'about' : titles[hash] ? hash : 'home';
+  document.body.dataset.page = page;
+  document.title = titles[page];
+  document.getElementById('app').appendChild(document.getElementById('page-' + page).content.cloneNode(true));
+  history.scrollRestoration = 'manual';
+  addEventListener('hashchange', () => location.reload());
+  addEventListener('load', () => { if (hash === 'team') document.getElementById('team').scrollIntoView(); else scrollTo({ top: 0, behavior: 'instant' }); });
+})();
+</script>
+<script>
+/* LifeLink core: storage, seed data, session, toast/modal, navigation, motion */
+const LL = (() => {
+  const DB_KEY = 'lifelink-db-v1', SESSION_KEY = 'lifelink-session';
+  const GROUPS = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+  const memory = {};
+  const store = {
+    get(k) { try { const v = localStorage.getItem(k); if (v !== null) return JSON.parse(v); } catch (e) {} return memory[k] ?? null; },
+    set(k, v) { memory[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del(k) { delete memory[k]; try { localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  // Light scrambling only. This is NOT secure password storage.
+  const scramble = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const norm = v => String(v ?? '').trim().toLowerCase();
+  const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const publicName = n => { const p = String(n).trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0]; };
+
+  function seed() {
+    const rows = [
+      // name, blood, city, area, gender, available, verified
+      ['Aarav Sharma','O+','Ludhiana','Model Town','Male',1,1],
+      ['Priya Verma','A+','Ludhiana','Model Town','Female',1,1],
+      ['Rohan Gupta','B+','Ludhiana','Sarabha Nagar','Male',1,0],
+      ['Simran Kaur','O-','Ludhiana','Civil Lines','Female',1,1],
+      ['Karan Mehta','AB+','Jalandhar','Model Town','Male',1,1],
+      ['Neha Bansal','A-','Jalandhar','Urban Estate','Female',0,1],
+      ['Vikram Singh','B-','Phagwara','Law Gate','Male',1,1],
+      ['Anjali Rao','AB-','Phagwara','Hargobind Nagar','Female',1,0],
+      ['Harpreet Gill','O+','Phagwara','Law Gate','Male',1,1],
+      ['Isha Malhotra','B+','Jalandhar','Model Town','Female',1,0],
+      ['Manav Joshi','A+','Ludhiana','Sarabha Nagar','Male',0,0],
+      ['Divya Nair','O+','Ludhiana','Model Town','Female',1,1]
+    ];
+    const donors = rows.map((r, i) => ({
+      id: 'd' + (i + 1), name: r[0], email: `donor${i + 1}@example.test`, phone: `+91 90000 000${String(i + 1).padStart(2, '0')}`,
+      age: 20 + i, gender: r[4], blood: r[1], city: r[2], area: r[3], lastDonation: '',
+      available: !!r[5], receiveRequests: true, contactConsent: true, listed: true,
+      contactMethod: i % 2 ? 'Email' : 'Phone after approval', password: scramble('demo1234'),
+      verification: r[6] ? 'Verified' : 'Pending', checks: { phone: !!r[6], identity: !!r[6], age: !!r[6] }
+    }));
+    const base = { email: 'requester@example.test', phone: '+91 90000 11111', date: today(), notes: '', created: today() };
+    const requests = [
+      { ...base, id: 'LL-100001', name: 'Sample Requester', blood: 'A+', units: 2, urgency: 'Urgent', hospital: 'Demo City Hospital', address: '1 Sample Road', city: 'Ludhiana', area: 'Model Town', status: 'Approved' },
+      { ...base, id: 'LL-100002', name: 'Sample Requester', blood: 'B+', units: 1, urgency: 'Normal', hospital: 'Demo Care Centre', address: '2 Sample Road', city: 'Jalandhar', area: 'Model Town', status: 'Pending review' }
+    ];
+    const contact = (id, requestId, donorId, status) => ({ id, requestId, donorId, status, created: today() });
+    const contacts = [
+      contact('c1', 'LL-100001', 'd2', 'Waiting'), contact('c2', 'LL-100001', 'd1', 'Approved'),
+      contact('c3', 'LL-100001', 'd4', 'Declined'), contact('c4', 'LL-100002', 'd10', 'Waiting')
+    ];
+    return { donors, requests, contacts };
+  }
+
+  function db() { let d = store.get(DB_KEY); if (!d || !d.donors) { d = seed(); store.set(DB_KEY, d); } return d; }
+  const save = d => store.set(DB_KEY, d);
+  const reset = () => { store.del(SESSION_KEY); save(seed()); };
+
+  const session = () => store.get(SESSION_KEY);
+  const login = s => store.set(SESSION_KEY, s);
+  const logout = () => { store.del(SESSION_KEY); location.href = '#login'; };
+
+  function toast(msg) {
+    document.querySelector('.toast')?.remove();
+    const t = document.createElement('div');
+    t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3800);
+  }
+
+  function modal(html) {
+    const opener = document.activeElement;
+    const back = document.createElement('div');
+    back.className = 'modal-back';
+    back.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+    const close = () => { back.remove(); document.removeEventListener('keydown', onKey); opener?.focus(); };
+    const onKey = e => {
+      if (e.key === 'Escape') close();
+      if (e.key !== 'Tab') return;
+      const f = [...back.querySelectorAll('button,input,select,a[href]')];
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    };
+    back.addEventListener('click', e => { if (e.target === back || e.target.closest('[data-close]')) close(); });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(back);
+    back.querySelector('input,button')?.focus();
+    return { el: back, close };
+  }
+
+  function chrome() {
+    const page = document.body.dataset.page, s = session();
+    const link = (href, key, text, cls = '') => `<li><a href="${href}" class="${cls}${page === key ? ' active' : ''}">${text}</a></li>`;
+    const header = document.getElementById('site-header');
+    if (header) header.innerHTML = `<nav class="container nav" aria-label="Main">
+      <a class="brand" href="#home"><span class="brand-mark">♥</span>LifeLink</a>
+      <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+      <ul class="nav-links">
+        ${link('#home','home','Home')}${link('#find','find','Find donors')}${link('#request','request','Request blood')}
+        ${link('#track','track','Track request')}${link('#about','about','About')}
+        ${s?.role === 'admin' ? link('#admin','admin','Admin') : s ? link('#dashboard','dashboard','Dashboard') : link('#login','login','Log in')}
+        ${s ? '<li><a href="#" data-logout>Log out</a></li>' : link('#register','register','Become a donor','btn btn-sm')}
+      </ul></nav>`;
+    const footer = document.getElementById('site-footer');
+    if (footer) footer.innerHTML = `<div class="container"><div class="footer-grid">
+      <div><a class="brand" href="#home"><span class="brand-mark">♥</span>LifeLink</a><p class="mt-20">A local blood donor directory built as a college project prototype.</p></div>
+      <div><h4>Explore</h4><ul><li><a href="#find">Find donors</a></li><li><a href="#request">Request blood</a></li><li><a href="#register">Become a donor</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="#about">About</a></li><li><a href="#privacy">Privacy notice</a></li><li><a href="#login">Login</a></li></ul></div>
+    </div><div class="footer-bottom"><a href="#team">Built by Madhav Sharma, Harman Kaur and Bhuvan Jabade</a><br>Demonstration only. For urgent needs, contact a hospital or licensed blood bank.</div></div>`;
+
+    const toggle = document.querySelector('.menu-toggle');
+    toggle?.addEventListener('click', () => toggle.setAttribute('aria-expanded', document.querySelector('.nav-links').classList.toggle('open')));
+    document.addEventListener('click', e => { if (e.target.closest('[data-logout]')) { e.preventDefault(); logout(); } });
+  }
+
+  /* ---------- motion graphics ---------- */
+  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function countUp(el, value, suffix = '') {
+    if (calm()) { el.textContent = value + suffix; return; }
+    const start = performance.now();
+    const step = now => {
+      const p = Math.max(0, Math.min((now - start) / 1400, 1));
+      el.textContent = Math.round(value * (1 - Math.pow(1 - p, 3))) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function motion() {
+    const bar = document.createElement('div');
+    bar.className = 'progress';
+    document.body.appendChild(bar);
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+      document.querySelector('.site-header')?.classList.toggle('scrolled', scrollY > 10);
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // heartbeat line across the top banners
+    document.querySelectorAll('.hero,.page-hero').forEach(el => el.insertAdjacentHTML('beforeend',
+      '<svg class="ecg" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="2000" d="M0 35H180l15-12 15 12h30l12 14 18-45 18 52 14-21h60l20-10 20 10H640l15-12 15 12h30l12 14 18-45 18 52 14-21h60l20-10 20 10H1200"/></svg>'));
+
+    const hero = document.querySelector('.hero');
+    if (hero) for (let i = 0; i < 14; i++) {
+      const d = document.createElement('span');
+      d.className = 'falling';
+      d.setAttribute('aria-hidden', 'true');
+      d.style.cssText = `left:${(i * 7.3 + 2) % 98}%;animation-duration:${5 + (i % 5)}s;animation-delay:-${(i * 1.7) % 8}s;scale:${.6 + (i % 4) * .25}`;
+      hero.appendChild(d);
+    }
+
+    // button ripple
+    document.addEventListener('pointerdown', e => {
+      const b = e.target.closest('.btn');
+      if (!b || calm()) return;
+      const r = b.getBoundingClientRect(), size = Math.max(r.width, r.height), s = document.createElement('span');
+      s.className = 'ripple';
+      s.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+      b.appendChild(s);
+      setTimeout(() => s.remove(), 600);
+    });
+
+    // reveal on scroll
+    if ('IntersectionObserver' in window && !calm()) {
+      const io = new IntersectionObserver(entries => entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        const el = en.target;
+        el.classList.add('in');
+        io.unobserve(el);
+        setTimeout(() => { el.classList.remove('reveal', 'in'); el.style.transitionDelay = ''; }, 1200);
+      }), { threshold: .12 });
+      document.querySelectorAll('.section-head,.card,.blood-type,.cta,.about-visual,.stat-card').forEach(el => {
+        el.classList.add('reveal');
+        el.style.transitionDelay = ([...el.parentElement.children].indexOf(el) % 8) * 70 + 'ms';
+        io.observe(el);
+      });
+    }
+  }
+
+  function home() {
+    const d = db();
+    const stats = {
+      'stat-donors': d.donors.length,
+      'stat-requests': d.requests.length,
+      'stat-connections': d.contacts.filter(c => c.status === 'Approved').length,
+      'stat-available': d.donors.filter(x => x.available).length
+    };
+    Object.entries(stats).forEach(([id, n]) => { const el = document.getElementById(id); if (el) countUp(el, n); });
+
+    // tap a blood group to see which red cell donors are compatible
+    const grid = document.querySelector('.blood-grid');
+    if (!grid) return;
+    const compatible = { 'O-':['O-'], 'O+':['O-','O+'], 'A-':['O-','A-'], 'A+':['O-','O+','A-','A+'], 'B-':['O-','B-'], 'B+':['O-','O+','B-','B+'], 'AB-':['O-','A-','B-','AB-'], 'AB+':GROUPS };
+    const info = document.createElement('p');
+    info.className = 'blood-info';
+    info.setAttribute('aria-live', 'polite');
+    info.textContent = 'Tap a blood group to see who can donate red cells to it.';
+    grid.after(info);
+    const tiles = [...grid.children];
+    const pick = tile => {
+      const g = tile.textContent.trim();
+      tiles.forEach(t => {
+        const name = t.textContent.trim();
+        t.classList.toggle('selected', name === g);
+        t.classList.toggle('match', name !== g && compatible[g].includes(name));
+        t.classList.toggle('dim', name !== g && !compatible[g].includes(name));
+        t.setAttribute('aria-pressed', name === g);
+      });
+      info.textContent = `A ${g} patient can usually receive red cells from: ${compatible[g].join(', ')}. A medical professional must confirm.`;
+    };
+    tiles.forEach(t => {
+      t.tabIndex = 0;
+      t.setAttribute('role', 'button');
+      t.addEventListener('click', () => pick(t));
+      t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(t); } });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    db();
+    chrome();
+    if (document.body.dataset.page === 'home') home();
+    motion();
+  });
+
+  return { GROUPS, db, save, reset, session, login, logout, toast, modal, esc, norm, uid, today, scramble, publicName };
+})();
+
+</script>
+<script>
+/* Blood-group compatibility (red cells), rest period and donor ranking. Demo logic only. */
+const Match = (() => {
+  const RECEIVE_FROM = {
+    'O-':['O-'], 'O+':['O-','O+'], 'A-':['O-','A-'], 'A+':['O-','O+','A-','A+'],
+    'B-':['O-','B-'], 'B+':['O-','O+','B-','B+'], 'AB-':['O-','A-','B-','AB-'],
+    'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']
+  };
+  const compatible = (donorGroup, patientGroup) => (RECEIVE_FROM[patientGroup] || []).includes(donorGroup);
+
+  // 90 days for men, 120 days otherwise
+  function restDaysLeft(d) {
+    if (!d.lastDonation) return 0;
+    const since = Math.floor((new Date(LL.today()) - new Date(d.lastDonation)) / 86400000);
+    return Math.max(0, (d.gender === 'Male' ? 90 : 120) - since);
+  }
+  const canHelp = d => d.available && d.receiveRequests && d.verification !== 'Rejected' && restDaysLeft(d) === 0;
+
+  function score(d, want) {
+    return (canHelp(d) ? 16 : 0)
+      + (want.city && LL.norm(d.city) === LL.norm(want.city) ? 8 : 0)
+      + (want.area && LL.norm(d.area) === LL.norm(want.area) ? 4 : 0)
+      + (want.blood && d.blood === want.blood ? 2 : 0)
+      + (d.verification === 'Verified' ? 1 : 0);
+  }
+  const rank = (list, want = {}) => [...list].sort((a, b) => score(b, want) - score(a, want) || a.name.localeCompare(b.name));
+
+  const suggest = (request, donors) => rank(donors.filter(d =>
+    d.listed && d.contactConsent && canHelp(d) && compatible(d.blood, request.blood)
+    && LL.norm(d.city) === LL.norm(request.city)), request);
+
+  return { compatible, restDaysLeft, canHelp, rank, suggest };
+})();
+</script>
+<script>
+/* Donor directory, contact-request flow and registration */
+const Donors = (() => {
+  const $ = id => document.getElementById(id);
+
+  function card(d, i, extra = '') {
+    const rest = Match.restDaysLeft(d), ok = Match.canHelp(d), e = LL.esc;
+    const state = ok ? '<span class="tag green live">Available</span>'
+      : rest && d.available ? `<span class="tag amber">Resting: ${rest} days</span>`
+      : '<span class="tag">Unavailable</span>';
+    const canAsk = ok && d.contactConsent;
+    return `<article class="card donor-card" style="animation-delay:${Math.min(i, 10) * 60}ms">
+      <div class="donor-head"><div class="blood-badge"><span>${e(d.blood)}</span></div>
+        <div><h3>${e(LL.publicName(d.name))}</h3><p class="small">${e(d.area)}, ${e(d.city)}</p></div></div>
+      <div class="tags">${state}${d.verification === 'Verified' ? '<span class="tag red">✓ Verified</span>' : '<span class="tag">Not verified</span>'}</div>
+      <button type="button" class="btn btn-sm" data-ask="${e(d.id)}" data-ref="${e(extra)}" ${canAsk ? '' : 'disabled'}>${canAsk ? 'Request contact' : 'Not accepting now'}</button>
+    </article>`;
+  }
+
+  // Creates a contact request. Returns an error message, or '' on success.
+  function ask(donorId, ref, email) {
+    const db = LL.db();
+    const req = db.requests.find(r => LL.norm(r.id) === LL.norm(ref) && LL.norm(r.email) === LL.norm(email));
+    if (!req) return 'No request matches that reference and email.';
+    if (req.status === 'Flagged') return 'This request has been flagged for review and cannot contact donors.';
+    const d = db.donors.find(x => x.id === donorId);
+    if (!d || !d.listed || !d.contactConsent || !Match.canHelp(d)) return 'This donor is not accepting requests right now.';
+    if (!Match.compatible(d.blood, req.blood)) return `A ${d.blood} donor is not compatible with a ${req.blood} patient.`;
+    if (db.contacts.some(c => c.requestId === req.id && c.donorId === d.id && c.status !== 'Cancelled')) return 'You have already asked this donor.';
+    db.contacts.push({ id: LL.uid('c'), requestId: req.id, donorId: d.id, status: 'Waiting', created: LL.today() });
+    LL.save(db);
+    return '';
+  }
+
+  function openAsk(donorId, ref = '') {
+    const d = LL.db().donors.find(x => x.id === donorId);
+    const known = LL.db().requests.find(r => r.id === ref);
+    const m = LL.modal(`<h2>Contact ${LL.esc(LL.publicName(d.name))}</h2>
+      <p>Enter your request reference. The donor decides whether to share contact details.</p>
+      <form><div class="field"><label>Request reference<input name="ref" required placeholder="LL-123456" value="${LL.esc(ref)}"></label></div>
+      <div class="field mt-20"><label>Email used on the request<input name="email" type="email" required value="${LL.esc(known?.email || '')}"></label></div>
+      <div class="error hidden" role="alert"></div>
+      <div class="actions mt-20"><button class="btn" type="submit">Send request</button><button class="btn btn-outline" type="button" data-close>Cancel</button></div></form>
+      <p class="small mt-20">No reference yet? <a href="#request"><strong>Post a blood request</strong></a>.</p>`);
+    m.el.querySelector('form').addEventListener('submit', e => {
+      e.preventDefault();
+      const f = e.target, err = ask(donorId, f.elements.ref.value.trim(), f.elements.email.value), box = f.querySelector('.error');
+      if (err) { box.textContent = err; box.classList.remove('hidden'); return; }
+      m.close();
+      LL.toast('Request sent. Check Track request for the reply.');
+    });
+  }
+
+  function directory() {
+    const ids = ['filter-blood','filter-match','filter-city','filter-area','filter-availability','filter-verified'];
+    const render = () => {
+      const blood = $('filter-blood').value, exact = $('filter-match').value === 'exact';
+      const city = LL.norm($('filter-city').value), area = LL.norm($('filter-area').value);
+      const avail = $('filter-availability').value, verified = $('filter-verified').checked;
+      const list = LL.db().donors.filter(d => d.listed && d.verification !== 'Rejected'
+        && (!blood || (exact ? d.blood === blood : Match.compatible(d.blood, blood)))
+        && (!city || LL.norm(d.city).includes(city))
+        && (!area || LL.norm(d.area).includes(area))
+        && (avail === 'all' || (avail === 'available') === Match.canHelp(d))
+        && (!verified || d.verification === 'Verified'));
+      $('result-count').textContent = `${list.length} profile${list.length === 1 ? '' : 's'}`;
+      $('match-note').textContent = blood ? (exact ? `Showing ${blood} donors only.` : `Showing donors compatible with a ${blood} patient (red cells).`) : '';
+      $('donor-results').innerHTML = list.length
+        ? Match.rank(list, { blood, city, area }).map((d, i) => card(d, i)).join('')
+        : '<div class="empty">No donors match these filters. Try a wider area or press Reset.</div>';
+    };
+    ids.forEach(id => $(id).addEventListener(id.includes('city') || id.includes('area') ? 'input' : 'change', render));
+    $('search-donors').addEventListener('click', render);
+    $('reset-filters').addEventListener('click', () => {
+      ids.forEach(id => { const el = $(id); if (el.type === 'checkbox') el.checked = false; else if (el.tagName === 'SELECT') el.selectedIndex = 0; else el.value = ''; });
+      render();
+    });
+    render();
+  }
+
+  function register() {
+    const form = $('donor-form'), box = $('form-success');
+    form.elements.lastDonation.max = LL.today();
+    const show = (cls, html) => { box.className = cls; box.innerHTML = html; box.scrollIntoView({ block: 'center' }); };
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(form)), db = LL.db();
+      if (f.password !== f.confirmPassword) return show('error', 'The two passwords do not match.');
+      if (db.donors.some(d => LL.norm(d.email) === LL.norm(f.email))) return show('error', 'A donor with this email is already registered. Please log in.');
+      if (f.lastDonation > LL.today()) return show('error', 'Last donation date cannot be in the future.');
+      const donor = {
+        id: LL.uid('d'), name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim(), age: Number(f.age), gender: f.gender,
+        blood: f.blood, city: f.city.trim(), area: f.area.trim(), lastDonation: f.lastDonation, available: f.availability === 'yes',
+        receiveRequests: !!f.receiveRequests, contactConsent: !!f.contactConsent, listed: !!f.listed, contactMethod: f.contactMethod,
+        password: LL.scramble(f.password), verification: 'Pending', checks: { phone: false, identity: false, age: false }
+      };
+      db.donors.push(donor);
+      LL.save(db);
+      form.reset();
+      form.classList.add('hidden');
+      show('success', '<strong>Profile created.</strong> It is waiting for verification. <a href="#login"><strong>Log in to your dashboard →</strong></a>');
+    });
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-ask]');
+    if (b) openAsk(b.dataset.ask, b.dataset.ref);
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    const page = document.body.dataset.page;
+    if (page === 'find') directory();
+    if (page === 'register') register();
+  });
+
+  return { card };
+})();
+</script>
+<script>
+/* Posting a request (with matching) and the track-request page */
+(() => {
+  const $ = id => document.getElementById(id);
+
+  function post() {
+    const form = $('blood-request-form'), out = $('request-summary');
+    // Required date: from today up to 30 days ahead
+    const last = new Date(LL.today());
+    last.setDate(last.getDate() + 30);
+    form.elements.date.min = LL.today();
+    form.elements.date.max = last.toISOString().slice(0, 10);
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(form)), db = LL.db();
+      Object.keys(f).forEach(k => f[k] = f[k].trim());
+      let id;
+      do { id = 'LL-' + Math.floor(100000 + Math.random() * 900000); } while (db.requests.some(r => r.id === id));
+      const req = { ...f, id, units: Number(f.units), status: 'Pending review', created: LL.today() };
+      db.requests.push(req);
+      LL.save(db);
+      const matches = Match.suggest(req, db.donors);
+      out.className = 'success';
+      out.innerHTML = `<h3>Request saved: ${LL.esc(id)}</h3>
+        <p>Keep this reference. You need it with your email to <a href="#track"><strong>track replies</strong></a>.</p>
+        <p><strong>${matches.length}</strong> compatible donor(s) in ${LL.esc(req.city)}.</p>
+        <div class="donor-grid">${matches.length ? matches.map((d, i) => Donors.card(d, i, id)).join('') : '<div class="empty">No suggested donors in this city. Contact a hospital or licensed blood bank.</div>'}</div>`;
+      form.reset();
+      out.focus();
+      out.scrollIntoView();
+    });
+  }
+
+  function track() {
+    const out = $('track-result');
+    $('track-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const db = LL.db(), x = LL.esc;
+      const req = db.requests.find(r => LL.norm(r.id) === LL.norm($('track-ref').value) && LL.norm(r.email) === LL.norm($('track-email').value));
+      if (!req) { out.innerHTML = '<div class="error">No request matches that reference and email.</div>'; return; }
+      const rows = db.contacts.filter(c => c.requestId === req.id).map(c => {
+        const d = db.donors.find(y => y.id === c.donorId);
+        let detail = '', status = c.status;
+        if (c.status === 'Approved') {
+          if (d && d.contactConsent) detail = d.contactMethod === 'Email' ? `Email: ${x(d.email)}` : `Phone: ${x(d.phone)}`;
+          else detail = 'The donor has withdrawn contact sharing.';
+        }
+        const colour = status === 'Approved' ? 'green' : status === 'Waiting' ? 'amber' : '';
+        return `<div class="list-item"><div><strong>${d ? x(LL.publicName(d.name)) : 'Removed donor'}</strong> ${d ? `(${x(d.blood)}, ${x(d.area)})` : ''}<p>${detail}</p></div><span class="tag ${colour}">${x(status)}</span></div>`;
+      }).join('');
+      const suggestions = req.status === 'Flagged' ? [] : Match.suggest(req, db.donors).filter(d => !db.contacts.some(c => c.requestId === req.id && c.donorId === d.id));
+      out.innerHTML = `<div class="success"><h3>${x(req.id)} · ${x(req.blood)} · ${x(req.units)} unit(s)</h3>
+        <p>${x(req.hospital)}, ${x(req.area)}, ${x(req.city)} · needed ${x(req.date)} · ${x(req.urgency)}</p>
+        <span class="tag ${req.status === 'Approved' ? 'green' : req.status === 'Flagged' ? 'red' : 'amber'}">${x(req.status)}</span></div>
+        <h3 class="mt-20">Donors you contacted</h3>${rows || '<p>You have not contacted any donor yet.</p>'}
+        ${suggestions.length ? `<h3 class="mt-20">More suggested donors</h3><div class="donor-grid">${suggestions.map((d, i) => Donors.card(d, i, req.id)).join('')}</div>` : ''}`;
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const page = document.body.dataset.page;
+    if (page === 'request') post();
+    if (page === 'track') track();
+  });
+})();
+</script>
+<script>
+/* Donor dashboard: replies, consent controls, profile edit and delete */
+(() => {
+  function init() {
+    const s = LL.session();
+    const me = s?.role === 'donor' && LL.db().donors.find(d => d.id === s.id);
+    if (!me) { location.replace('#login'); return; }
+    render();
+    const root = document.getElementById('profile-content');
+
+    // read fresh data, change it, save, redraw
+    const update = (fn, msg) => { const db = LL.db(); fn(db, db.donors.find(d => d.id === s.id)); LL.save(db); render(); if (msg) LL.toast(msg); };
+
+    root.addEventListener('change', e => {
+      const key = e.target.dataset.toggle;
+      if (key) { const on = e.target.checked; update((db, d) => d[key] = on, 'Preference saved.'); }
+    });
+
+    root.addEventListener('click', e => {
+      const b = e.target.closest('[data-reply]');
+      if (b) {
+        const status = b.dataset.reply;
+        if (status === 'Approved' && !LL.db().donors.find(d => d.id === s.id).contactConsent) { LL.toast('Turn on "Share contact after approval" first.'); return; }
+        update(db => { const c = db.contacts.find(x => x.id === b.dataset.id); if (c) c.status = status; }, `Request ${status.toLowerCase()}.`);
+      }
+      if (e.target.closest('#delete-profile')) {
+        const m = LL.modal(`<h2>Delete your profile?</h2><p>Waiting contact requests will be cancelled. This cannot be undone.</p><div class="actions"><button class="btn" type="button" id="confirm-delete">Delete profile</button><button class="btn btn-outline" type="button" data-close>Keep it</button></div>`);
+        m.el.querySelector('#confirm-delete').addEventListener('click', () => {
+          const db = LL.db();
+          db.donors = db.donors.filter(d => d.id !== s.id);
+          db.contacts.forEach(c => { if (c.donorId === s.id && c.status === 'Waiting') c.status = 'Cancelled'; });
+          LL.save(db);
+          LL.logout();
+        });
+      }
+    });
+
+    root.addEventListener('submit', e => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(e.target));
+      update((db, d) => Object.assign(d, { phone: f.phone.trim(), city: f.city.trim(), area: f.area.trim(), lastDonation: f.lastDonation, contactMethod: f.contactMethod }), 'Profile updated.');
+    });
+
+    function render() {
+      const db = LL.db(), d = db.donors.find(x => x.id === s.id), x = LL.esc, rest = Match.restDaysLeft(d);
+      const mine = db.contacts.filter(c => c.donorId === d.id);
+      const sw = (key, label) => `<label class="switch"><span>${label}</span><input type="checkbox" data-toggle="${key}" ${d[key] ? 'checked' : ''}></label>`;
+      const requests = mine.map(c => {
+        const r = db.requests.find(y => y.id === c.requestId);
+        if (!r) return '';
+        return `<div class="list-item"><div><strong>${x(r.blood)} needed · ${x(r.units)} unit(s) · ${x(r.urgency)}</strong><p>${x(r.hospital)}, ${x(r.area)}, ${x(r.city)} · by ${x(r.date)}</p></div>
+          <div class="actions">${c.status === 'Waiting'
+            ? `<button type="button" class="btn btn-sm" data-reply="Approved" data-id="${x(c.id)}">Approve</button><button type="button" class="btn btn-sm btn-outline" data-reply="Declined" data-id="${x(c.id)}">Decline</button>`
+            : `<span class="tag ${c.status === 'Approved' ? 'green' : ''}">${x(c.status)}</span>`}</div></div>`;
+      }).join('');
+
+      document.getElementById('profile-content').innerHTML = `
+        <div class="panel" id="overview"><div class="donor-head"><div class="blood-badge"><span>${x(d.blood)}</span></div><div><h2>Hello, ${x(d.name)}</h2><p class="small">${x(d.email)} · ${x(d.area)}, ${x(d.city)}</p></div></div>
+          <div class="tags mt-20"><span class="tag ${Match.canHelp(d) ? 'green live' : 'amber'}">${Match.canHelp(d) ? 'Open to requests' : rest ? `Resting: ${rest} days left` : 'Not open to requests'}</span><span class="tag red">Verification: ${x(d.verification)}</span></div></div>
+        <div class="panel"><h3>Contact requests</h3>${requests || '<p>No contact requests yet.</p>'}</div>
+        <div class="panel"><h3>Availability and consent</h3>${sw('available','Available to donate')}${sw('receiveRequests','Receive requests')}${sw('contactConsent','Share contact after approval')}${sw('listed','Show in public directory')}</div>
+        <div class="panel"><h3>Edit profile</h3><form><div class="form-grid">
+          <div class="field"><label>Phone<input name="phone" required pattern="[0-9+\\(\\) \\-]{8,16}" value="${x(d.phone)}"></label></div>
+          <div class="field"><label>Last donation date<input type="date" name="lastDonation" max="${LL.today()}" value="${x(d.lastDonation)}"></label></div>
+          <div class="field"><label>City<input name="city" required value="${x(d.city)}"></label></div>
+          <div class="field"><label>Area<input name="area" required value="${x(d.area)}"></label></div>
+          <div class="field full"><label>Contact detail to share<select name="contactMethod">${['Email','Phone after approval'].map(o => `<option ${d.contactMethod === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label></div>
+          </div><div class="actions mt-20"><button class="btn" type="submit">Save changes</button><button class="btn btn-outline" type="button" id="delete-profile">Delete profile</button></div></form></div>`;
+    }
+  }
+  document.addEventListener('DOMContentLoaded', () => { if (document.body.dataset.page === 'dashboard') init(); });
+})();
+</script>
+<script>
+/* Admin preview: verification checklist, request review, contact log */
+(() => {
+  function init() {
+    if (LL.session()?.role !== 'admin') { location.replace('#login'); return; }
+    const root = document.getElementById('admin-content');
+    const x = LL.esc;
+    const colour = s => ({ Verified: 'green', Approved: 'green', Rejected: 'red', Flagged: 'red', Declined: '', Cancelled: '' }[s] ?? 'amber');
+    const tag = s => `<span class="tag ${colour(s)}">${x(s)}</span>`;
+    const table = (title, heads, rows) => `<div class="panel"><h3>${title}</h3><div class="table-wrap"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="${heads.length}">Nothing here yet.</td></tr>`}</tbody></table></div></div>`;
+    const btn = (attr, label, outline) => `<button type="button" class="btn btn-sm ${outline ? 'btn-outline' : ''}" ${attr}>${label}</button>`;
+
+    function render() {
+      const db = LL.db();
+      const donors = db.donors.map(d => `<tr><td><strong>${x(d.name)}</strong><br>${x(d.blood)} · ${x(d.area)}, ${x(d.city)}</td>
+        <td>${['phone','identity','age'].map(k => `<label class="check-row"><input type="checkbox" data-check="${k}" data-id="${x(d.id)}" ${d.checks[k] ? 'checked' : ''}> ${k}</label>`).join('')}</td>
+        <td>${tag(d.verification)}</td><td><div class="actions">${btn(`data-verify="Verified" data-id="${x(d.id)}"`, 'Verify')}${btn(`data-verify="Rejected" data-id="${x(d.id)}"`, 'Reject', true)}</div></td></tr>`).join('');
+      const requests = db.requests.map(r => `<tr><td><strong>${x(r.id)}</strong><br>${x(r.name)}</td><td>${x(r.blood)} × ${x(r.units)}<br>${x(r.urgency)}</td><td>${x(r.hospital)}<br>${x(r.city)}</td><td>${tag(r.status)}</td>
+        <td><div class="actions">${btn(`data-review="Approved" data-id="${x(r.id)}"`, 'Approve')}${btn(`data-review="Flagged" data-id="${x(r.id)}"`, 'Flag', true)}</div></td></tr>`).join('');
+      const log = db.contacts.map(c => `<tr><td>${x(c.created)}</td><td>${x(c.requestId)}</td><td>${x(db.donors.find(d => d.id === c.donorId)?.name || 'Removed donor')}</td><td>${tag(c.status)}</td></tr>`).join('');
+      const stat = (n, label) => `<div class="stat-card"><strong>${n}</strong><span>${label}</span></div>`;
+      root.innerHTML = `<div class="admin-stack">
+        <div class="stats" style="margin:0">${stat(db.donors.length, 'Donors')}${stat(db.donors.filter(d => d.verification === 'Pending').length, 'Awaiting verification')}${stat(db.requests.length, 'Requests')}${stat(db.contacts.filter(c => c.status === 'Waiting').length, 'Waiting replies')}</div>
+        ${table('Donor verification', ['Donor','Checklist','Status','Action'], donors)}
+        ${table('Blood requests', ['Reference','Need','Hospital','Status','Action'], requests)}
+        ${table('Contact log', ['Date','Request','Donor','Status'], log)}
+        <div class="actions">${btn('data-reset', 'Reset demo data', true)}${btn('data-logout', 'Log out')}</div></div>`;
+    }
+    const update = (fn, msg) => { const db = LL.db(); fn(db); LL.save(db); render(); if (msg) LL.toast(msg); };
+
+    root.addEventListener('change', e => {
+      const { check, id } = e.target.dataset;
+      if (check) { const on = e.target.checked; update(db => {
+        const d = db.donors.find(y => y.id === id);
+        d.checks[check] = on;
+        if (!on && d.verification === 'Verified') d.verification = 'Pending';
+      }); }
+    });
+    root.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const { verify, review, id } = b.dataset;
+      if (verify) {
+        const d = LL.db().donors.find(y => y.id === id);
+        if (verify === 'Verified' && !Object.values(d.checks).every(Boolean)) { LL.toast('Tick phone, identity and age first.'); return; }
+        update(db => db.donors.find(y => y.id === id).verification = verify, `Donor ${verify.toLowerCase()}.`);
+      }
+      if (review) update(db => db.requests.find(r => r.id === id).status = review, `Request ${review.toLowerCase()}.`);
+      if (b.hasAttribute('data-reset')) { LL.reset(); location.href = '#login'; }
+    });
+    render();
+  }
+  document.addEventListener('DOMContentLoaded', () => { if (document.body.dataset.page === 'admin') init(); });
+})();
+</script>
+<script>
+/* Demonstration login. Not secure authentication. */
+document.addEventListener('DOMContentLoaded', () => {
+  if (document.body.dataset.page !== 'login') return;
+  const email = document.getElementById('login-email'), pass = document.getElementById('login-password');
+  const msg = document.getElementById('login-message');
+
+  document.getElementById('demo-login').addEventListener('click', () => {
+    email.value = 'donor2@example.test';
+    pass.value = 'demo1234';
+    LL.toast('Demo details filled. Press Log in.');
+  });
+
+  document.getElementById('login-form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (LL.norm(email.value) === 'admin@lifelink.demo' && pass.value === 'admin1234') {
+      LL.login({ role: 'admin' });
+      location.href = '#admin';
+      return;
+    }
+    const d = LL.db().donors.find(x => LL.norm(x.email) === LL.norm(email.value) && x.password === LL.scramble(pass.value));
+    if (!d) { msg.className = 'error'; msg.textContent = 'Email or password is incorrect.'; return; }
+    LL.login({ role: 'donor', id: d.id });
+    location.href = '#dashboard';
+  });
+});
+</script>
+</body>
+</html>
